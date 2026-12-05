@@ -126,7 +126,10 @@ function clienteCompleto(c) {
   };
 }
 function buscar(q) {
-  q = String(q || '').trim();
+  q = String(q || '').trim().toLowerCase();
+  if (q.indexOf('@') > 0) {
+    return filas('clientes').filter(function (c) { return String(c.Email).toLowerCase() === q; })[0] || null;
+  }
   var n = soloNum(q);
   if (!n) return null;
   return filas('clientes').filter(function (c) {

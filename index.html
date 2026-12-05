@@ -109,12 +109,13 @@ tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
   .pie{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   </style>
 
-  <div id="cVolver" class="card hide" style="text-align:center">
-    <p style="color:var(--suave);margin:0 0 4px">En este celular está guardado:</p>
-    <h2 id="vNom" style="font-size:28px"></h2>
-    <p style="margin:6px 0 18px;color:var(--suave)">Cliente N° <b id="vNro" style="color:var(--ink)"></b></p>
-    <button class="btn" type="button" id="vSi" style="width:100%">Sí, soy yo · ver mis puntos</button>
-    <button class="btn sec" type="button" id="vNo" style="width:100%;margin-top:10px">No soy yo</button>
+  <style>.cta{display:flex;gap:8px;margin-top:10px}.cta .btn{flex:1;text-align:left;display:flex;justify-content:space-between;align-items:center}.cta .btn small{opacity:.85;font-weight:600}.cta .x{width:46px;flex:none}
+  .guardar{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;margin:14px 0 4px;cursor:pointer}.guardar input{width:22px;min-height:22px;accent-color:var(--rojo)}</style>
+  <div id="cVolver" class="card hide">
+    <h2 style="font-size:24px">¿Con qué cuenta entrás?</h2>
+    <p style="color:var(--suave);margin:4px 0 4px;font-size:14px">Cuentas guardadas en este celular</p>
+    <div id="vLista"></div>
+    <button class="btn sec" type="button" id="vOtra" style="width:100%;margin-top:14px">Entrar con otra cuenta</button>
   </div>
   <div id="cIngreso" class="card">
     <div class="tabs" role="tablist">
@@ -127,10 +128,12 @@ tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
       <label for="rMail">Mail <span class="opt">(acá te avisamos cada vez que sumás)</span></label><input id="rMail" name="email" type="email" autocomplete="email" required>
       <label for="rDni">DNI <span class="opt">(opcional)</span></label><input id="rDni" inputmode="numeric">
       <div class="err" id="rErr"></div>
+      <label class="guardar"><input type="checkbox" id="rGuardar"> Guardar mi cuenta en este celular</label>
       <button class="btn" style="width:100%;margin-top:6px" type="submit">Registrarme y empezar a sumar</button>
     </form>
     <form id="fIng" class="hide">
-      <label for="iQ">Tu número de cliente, teléfono o DNI</label><input id="iQ" inputmode="numeric" required>
+      <label for="iQ">Tu N° de cliente, DNI, teléfono o mail</label><input id="iQ" autocomplete="off" required placeholder="Ej: 1001 o 1123456789 o tu mail">
+      <label class="guardar"><input type="checkbox" id="iGuardar"> Guardar mi cuenta en este celular</label>
       <div class="err" id="iErr"></div>
       <button class="btn" style="width:100%;margin-top:6px" type="submit">Ver mis puntos</button>
     </form>
@@ -269,7 +272,7 @@ function db(){if(mem)return mem;mem=st.get('cp_demo')||{cfg:{nombre:C.NOMBRE,pes
 {nro:1003,nombre:'Lucía Fernández',dni:'',telefono:'1156789012',email:'lucia@ejemplo.com',puntos:163,gastado:163200,alta:'05/10/2026',ultimo:'04/12/2026'}],movs:[]};return mem}
 function save(){st.set('cp_demo',mem)}
 const hoy=()=>new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});
-function bus(q){const n=soloNum(q);if(!n)return null;return db().clientes.find(c=>String(c.nro)===n||c.telefono===n||(c.dni&&c.dni===n))||null}
+function bus(q){q=String(q||'').trim().toLowerCase();if(q.includes('@'))return db().clientes.find(c=>c.email===q)||null;const n=soloNum(q);if(!n)return null;return db().clientes.find(c=>String(c.nro)===n||c.telefono===n||(c.dni&&c.dni===n))||null}
 const pub=c=>({nro:c.nro,nombre:c.nombre,puntos:c.puntos});
 const prem=()=>[...db().premios].sort((a,b)=>a.puntos-b.puntos);
 function demo(a,d){mem=null;const D=db();
@@ -308,7 +311,7 @@ if(DEMO)$('#demoBar').classList.remove('hide');
 /* ---------- Vista cliente ---------- */
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#fReg').classList.toggle('hide',b.dataset.t!=='reg');$('#fIng').classList.toggle('hide',b.dataset.t!=='ing')});
 function mostrarCliente(c,premios){
-  st.set('cp_cliente',c.nro);
+  ACTUAL=c.nro;
   $('#cIngreso').classList.add('hide');$('#cPanel').classList.remove('hide');
   ultPts=c.puntos;$('#cNom').textContent=c.nombre;$('#cNro').textContent=c.nro;$('#cPts').textContent=c.puntos;
   $('#cHora').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
@@ -319,19 +322,19 @@ function mostrarCliente(c,premios){
 $('#fReg').onsubmit=e=>{e.preventDefault();const b=e.submitter||$('#fReg .btn');ocupado(b,async()=>{
   const r=await api('registrar',{nombre:$('#rNom').value,telefono:$('#rTel').value,email:$('#rMail').value,dni:$('#rDni').value});
   if(!r.ok){$('#rErr').textContent=r.error;return}$('#rErr').textContent='';
-  mostrarCliente(r.cliente,r.premios);toast(r.existente?'Ya estabas registrado/a. ¡Estos son tus puntos!':'¡Listo! Tu N° de cliente es '+r.cliente.nro)})};
+  if($('#rGuardar').checked)guardarCuenta(r.cliente);mostrarCliente(r.cliente,r.premios);toast(r.existente?'Ya estabas registrado/a. ¡Estos son tus puntos!':'¡Listo! Tu N° de cliente es '+r.cliente.nro)})};
 $('#fIng').onsubmit=e=>{e.preventDefault();const b=e.submitter||$('#fIng .btn');ocupado(b,async()=>{
-  const r=await api('consultar',{q:$('#iQ').value});if(!r.ok){$('#iErr').textContent=r.error;return}$('#iErr').textContent='';mostrarCliente(r.cliente,r.premios)})};
-async function refrescarCliente(){const n=st.get('cp_cliente');if(!n)return;const r=await api('consultar',{q:String(n)});if(r.ok)mostrarCliente(r.cliente,r.premios)}
+  const r=await api('consultar',{q:$('#iQ').value});if(!r.ok){$('#iErr').textContent=r.error;return}$('#iErr').textContent='';if($('#iGuardar').checked)guardarCuenta(r.cliente);$('#iQ').value='';mostrarCliente(r.cliente,r.premios)})};
+async function refrescarCliente(){const n=ACTUAL;if(!n)return;const r=await api('consultar',{q:String(n)});if(r.ok)mostrarCliente(r.cliente,r.premios)}
 /* --- Cliente en vivo: consulta sus puntos cada 4 segundos --- */
-let ultPts=null,pollC=false;
-async function pollCliente(){const n=st.get('cp_cliente');if(!n||pollC||document.hidden||$('#cPanel').classList.contains('hide'))return;pollC=true;
+let ultPts=null,pollC=false,ACTUAL=null;
+async function pollCliente(){const n=ACTUAL;if(!n||pollC||document.hidden||$('#cPanel').classList.contains('hide'))return;pollC=true;
   try{const r=await api('consultar',{q:String(n)});if(!r.ok)return;const antes=ultPts,ahora=r.cliente.puntos;mostrarCliente(r.cliente,r.premios);
     if(antes!==null&&ahora!==antes){const el=$('#cPts');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
       toast(ahora>antes?`¡Sumaste ${ahora-antes} puntos! Ahora tenés ${ahora}.`:`Canjeaste un premio. Te quedan ${ahora} puntos.`);beep()}}
   finally{pollC=false}}
 setInterval(pollCliente,4000);
-$('#cSalir').onclick=()=>{st.del('cp_cliente');ultPts=null;GUARDADO=null;$('#cPanel').classList.add('hide');$('#cIngreso').classList.remove('hide')};
+$('#cSalir').onclick=()=>{ACTUAL=null;ultPts=null;$('#cPanel').classList.add('hide');inicioCliente()};
 
 /* ---------- Vista carnicería ---------- */
 let PIN=null,CL=[],PR=[],SEL=null,CARGADO=false;
@@ -432,14 +435,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollClien
 
 /* ---------- Arranque ---------- */
 pintarCabecera();ruta();
-let GUARDADO=null;
-async function preguntarCliente(){const n=st.get('cp_cliente');if(!n)return;
-  const r=await api('consultar',{q:String(n)});if(!r.ok){st.del('cp_cliente');return}
-  GUARDADO=r;$('#vNom').textContent=r.cliente.nombre;$('#vNro').textContent=r.cliente.nro;
+/* --- Cuentas guardadas (solo si el cliente marcó "Guardar") --- */
+const cuentas=()=>{const c=st.get('cp_cuentas');return Array.isArray(c)?c:[]};
+function guardarCuenta(c){const l=cuentas().filter(x=>String(x.nro)!==String(c.nro));l.unshift({nro:c.nro,nombre:c.nombre});st.set('cp_cuentas',l.slice(0,5))}
+function inicioCliente(){st.del('cp_cliente');const l=cuentas();$('#cPanel').classList.add('hide');
+  if(!l.length){$('#cVolver').classList.add('hide');$('#cIngreso').classList.remove('hide');return}
+  $('#vLista').innerHTML=l.map(c=>`<div class="cta"><button class="btn" type="button" data-n="${esc(c.nro)}"><span>${esc(c.nombre)}</span><small>N° ${esc(c.nro)}</small></button><button class="x" type="button" data-b="${esc(c.nro)}" title="Olvidar esta cuenta" aria-label="Olvidar ${esc(c.nombre)}">×</button></div>`).join('');
+  $$('#vLista [data-n]').forEach(b=>b.onclick=()=>ocupado(b,async()=>{const r=await api('consultar',{q:b.dataset.n});if(!r.ok){toast(r.error);return}$('#cVolver').classList.add('hide');mostrarCliente(r.cliente,r.premios)}));
+  $$('#vLista [data-b]').forEach(b=>b.onclick=()=>{st.set('cp_cuentas',cuentas().filter(x=>String(x.nro)!==b.dataset.b));inicioCliente()});
   $('#cIngreso').classList.add('hide');$('#cVolver').classList.remove('hide')}
-$('#vSi').onclick=()=>{$('#cVolver').classList.add('hide');if(GUARDADO)mostrarCliente(GUARDADO.cliente,GUARDADO.premios)};
-$('#vNo').onclick=()=>{st.del('cp_cliente');ultPts=null;GUARDADO=null;$('#cVolver').classList.add('hide');$('#cIngreso').classList.remove('hide')};
-api('info').then(r=>{if(r.ok){INFO=r;pintarCabecera()}preguntarCliente()});
+$('#vOtra').onclick=()=>{$('#cVolver').classList.add('hide');$('#cIngreso').classList.remove('hide');$$('.tabs button')[1].click();$('#iQ').focus()};
+inicioCliente();
+api('info').then(r=>{if(r.ok){INFO=r;pintarCabecera()}});
 }
 </script>
 </body>
