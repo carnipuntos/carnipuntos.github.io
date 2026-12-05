@@ -1,0 +1,15 @@
+{
+  "name": "Carnicería Demo · Puntos",
+  "short_name": "Carnicería Demo",
+  "description": "Sumá puntos en cada compra y canjealos por premios.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ee",
+  "theme_color": "#9e1f18",
+  "icons": [
+    { "src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

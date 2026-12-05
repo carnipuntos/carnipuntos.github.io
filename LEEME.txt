@@ -1,0 +1,78 @@
+CARNIPUNTOS — Club de puntos para carnicerías
+==============================================
+
+QUÉ HAY EN ESTA CARPETA
+- index.html .... la app (lado cliente y lado carnicería en la misma página)
+- Code.gs ....... el código que va en el Apps Script de la planilla de Google
+- manifest.json . nombre e íconos para instalarla como app
+- sw.js ......... necesario para que el celular ofrezca "Instalar"
+- logo.png, logo-192.png, logo-512.png ... íconos (provisorios "CP")
+- iconos.html ... herramienta para convertir el logo de la carnicería en los 3 íconos
+
+DOS LINKS, UNA SOLA APP
+- Clientes:    https://carnipuntos.github.io/NOMBRE-CARNICERIA/
+- Carnicería:  https://carnipuntos.github.io/NOMBRE-CARNICERIA/#carniceria   (pide PIN, el inicial es 1234)
+
+-------------------------------------------------
+PASO 1 — LA PLANILLA (una por carnicería)
+-------------------------------------------------
+1. Con la cuenta de Google desde la que querés que salgan los mails, creá una planilla nueva
+   (ej: "Carnipuntos - Carnicería El Toro").
+2. Extensiones > Apps Script. Borrá lo que haya y pegá TODO el contenido de Code.gs. Guardá.
+3. Arriba elegí la función "configurarPlanilla" y tocá Ejecutar. Aceptá los permisos
+   (Avanzado > Ir a ... > Permitir). Se crean las hojas Config, Clientes, Movimientos y Premios.
+4. Implementar > Nueva implementación > tipo "Aplicación web":
+      Ejecutar como: Yo
+      Quién tiene acceso: Cualquier usuario
+   Copiá la URL que termina en /exec.
+   (Si después cambiás Code.gs: Implementar > Administrar implementaciones > editar > Versión nueva.
+    Así la URL sigue siendo la misma.)
+
+Ojo: Gmail gratis manda hasta unos 100 mails por día. Para una carnicería alcanza de sobra.
+
+-------------------------------------------------
+PASO 2 — GITHUB
+-------------------------------------------------
+1. Creá la cuenta de GitHub "carnipuntos" (si está tomada, probá "carnipuntosapp").
+2. Creá un repositorio público por carnicería, con nombre corto sin espacios: ej "el-toro".
+3. Subí todos los archivos de esta carpeta (Add file > Upload files).
+4. Settings > Pages > Branch: main / (root) > Save. En 1-2 minutos queda en:
+   https://carnipuntos.github.io/el-toro/
+
+-------------------------------------------------
+PASO 3 — PERSONALIZAR
+-------------------------------------------------
+En index.html (arriba de todo, editable desde GitHub con el lápiz):
+   API_URL: "pegá acá la URL /exec"
+   NOMBRE:  "Carnicería El Toro"
+   COLOR:   "#9e1f18"   (color principal, en formato #rrggbb)
+Mientras API_URL esté vacía, la app anda en MODO DEMO (datos de prueba en el navegador).
+
+En manifest.json: cambiá "name", "short_name" (el nombre que aparece debajo del ícono) y "theme_color".
+
+LOGO: abrí iconos.html (en la compu o en carnipuntos.github.io/el-toro/iconos.html),
+subí el logo que bajaron de Google, descargá logo.png, logo-192.png y logo-512.png y subilos
+al repositorio reemplazando los que están.
+
+-------------------------------------------------
+PASO 4 — USO DIARIO EN LA CARNICERÍA
+-------------------------------------------------
+- Entrar a .../#carniceria con el PIN. Cambiar el PIN en "$ por punto y ajustes".
+- "QR para el mostrador": imprimir y pegarlo. El cliente lo escanea, se registra y
+  le llega un mail con su N° de cliente.
+- "Cargar compra": buscar al cliente por N°, teléfono, DNI o nombre, poner el monto y
+  "Sumar puntos". Al cliente le llega el mail con los puntos sumados y el total.
+- Para canjear: en la ficha del cliente, "Canjear" (se toca dos veces para confirmar).
+  También le llega un mail.
+- "Premios": editar la tabla de premios y sus puntos.
+- "$ por punto y ajustes": cuántos pesos vale 1 punto, nombre de la carnicería y PIN.
+- Toda la info queda en la planilla de Google (se puede filtrar, exportar, etc.).
+
+INSTALAR COMO APP
+- Android (Chrome): aparece el botón "Instalar" arriba a la derecha, o menú ⋮ > Instalar app.
+- iPhone (Safari): botón Compartir > "Agregar a inicio".
+Queda con el logo y el nombre de la carnicería.
+
+OTRA CARNICERÍA
+Repetí los pasos 1 a 3 con una planilla nueva y un repositorio nuevo en la misma cuenta
+"carnipuntos". Cada carnicería queda con sus clientes, sus premios y su PIN, totalmente separada.
