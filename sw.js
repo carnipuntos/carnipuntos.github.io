@@ -1,6 +1,6 @@
 // Carnipuntos — service worker mínimo para que se pueda instalar como app.
 // Siempre busca la versión nueva en internet; si no hay señal, muestra la guardada.
-const CACHE = 'carnipuntos-v1';
+const CACHE = 'clubdelcorte-v2';
 const BASE = ['./', 'index.html', 'manifest.json', 'logo.png', 'logo-192.png', 'logo-512.png'];
 
 self.addEventListener('install', e => {

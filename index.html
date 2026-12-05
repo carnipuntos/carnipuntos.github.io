@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carnipuntos</title>
-<meta name="theme-color" content="#9e1f18">
+<title>Club del Corte</title>
+<meta name="theme-color" content="#8f1d1a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-192.png">
 <link rel="apple-touch-icon" href="logo-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <script>
 /* ======== CONFIGURACIÓN DE CADA CARNICERÍA ========
    API_URL: la URL /exec del Apps Script de la planilla de esta carnicería.
@@ -17,27 +17,30 @@
 window.CARNI = {
   API_URL: "https://script.google.com/macros/s/AKfycbz5Wk5nseyXRKhcgb229Ue9P2WJD5IQ1zvLHD5vzkCwfGC9RDITQjk39YNuL6L4OuZr/exec",
   NOMBRE: "Carnicería Demo",
-  COLOR: "#9e1f18"
+  COLOR: "#8f1d1a"
 };
 </script>
 <style>
-/* VOICE: mostrador de barrio, directo y cálido, números grandes.
-   IDEA: la libreta de fiado / ticket de balanza de la carnicería.
-   PICTURE: el ticket con los puntos en grande, con borde dentado.
-   COLOUR and TYPE: rojo carne dominante, blanco papel, carbón, acento mostaza; Archivo Black + Archivo.
-   LAYOUT: una columna tipo app de celular, ancho máx 560 (cliente) / 980 (carnicería). */
-:root{color-scheme:light dark;--rojo:var(--c,#9e1f18);--bg:light-dark(#f4f1ee,#161211);--papel:light-dark(#ffffff,#221c1a);--ink:light-dark(#1d1716,#f3ece8);--suave:light-dark(#6d625e,#b4a7a2);--linea:light-dark(#e6dfda,#3a302d);--mostaza:#e8a317;--ok:light-dark(#1f7a3a,#6fd08d)}
+/* VOICE: mostrador de barrio, cálido y directo; números grandes, cero vueltas.
+   IDEA: la carnicería misma: toldo a rayas arriba, la tarjeta del cliente y la pizarra de precios.
+   PICTURE: el anillo de puntos hacia el próximo premio + la pizarra de premios con tiza.
+   COLOUR and TYPE: rojo carne dominante, blanco, pizarra verde-negra, acento mostaza; Archivo Black + Archivo + Caveat (tiza).
+   LAYOUT: una columna de celular (560) para el cliente, 1000 para el mostrador. */
+:root{color-scheme:light dark;--rojo:var(--c,#8f1d1a);--rojo2:#b3261e;--bg:light-dark(#f4f1ed,#141110);--papel:light-dark(#ffffff,#1f1a18);--ink:light-dark(#1c1917,#f4eee9);--suave:light-dark(#6f6560,#b3a7a1);--linea:light-dark(#e7e0da,#372e2b);--mostaza:#e3a21a;--ok:light-dark(#1f7a3a,#6fd08d);--pizarra:#1f2925;--tiza:#f2efe6;--sombra:0 1px 0 var(--linea),0 14px 34px -12px rgba(70,20,10,.22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.big{font-family:"Archivo Black",Archivo,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
-button,input,select{font:inherit;font-size:16px}
-.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--rojo);color:#fff;font-weight:700;cursor:pointer}
-.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--linea)}
-.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mostaza);outline-offset:2px}
-.btn[disabled]{opacity:.5}
-input,select{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--linea);background:var(--papel);color:var(--ink)}
-label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+button,input,select,textarea{font:inherit;font-size:16px}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--rojo);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--papel);color:var(--ink);border:1.5px solid var(--linea);box-shadow:none}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--mostaza);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linea);background:light-dark(#fbfaf8,#181412);color:var(--ink);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--rojo);outline:none}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.opt{font-weight:400;color:var(--suave)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -45,79 +48,107 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
 <body>
 
 <style>
-.top{background:var(--rojo);color:#fff;padding:14px max(5vw,16px) 46px;position:relative}
-.top .in{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px}
-.logo{width:52px;height:52px;border-radius:50%;background:#fff;flex:none;overflow:hidden;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.toldo{height:30px;background:repeating-linear-gradient(90deg,var(--rojo) 0 34px,#fff 34px 68px);position:relative}
+.toldo::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:radial-gradient(circle at 17px 0,var(--rojo) 16.5px,transparent 17.5px) 0 0/68px 14px repeat-x,radial-gradient(circle at 51px 0,#fff 16.5px,transparent 17.5px) 0 0/68px 14px repeat-x;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18))}
+.top{background:var(--rojo);color:#fff;padding:30px max(5vw,16px) 64px;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 0,rgba(255,255,255,.14),transparent 60%),repeating-linear-gradient(135deg,rgba(0,0,0,.035) 0 2px,transparent 2px 9px);pointer-events:none}
+.top .in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:14px;position:relative}
+.logo{width:62px;height:62px;border-radius:50%;background:#fff;flex:none;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.25)}
 .logo img{width:100%;height:100%;object-fit:cover}
-.top h1{font-size:clamp(22px,5vw,30px)}
-.top small{display:block;opacity:.85;font-size:13px;font-weight:600}
-.top .der{margin-left:auto;display:flex;gap:8px}
-.top .der .btn{background:rgba(255,255,255,.16);min-height:40px;padding:0 12px;font-size:14px}
-.demo{background:var(--mostaza);color:#1d1716;font-size:13px;font-weight:700;text-align:center;padding:6px 12px}
-main{padding:0 max(5vw,16px) 48px;margin-top:-30px;position:relative}
-.wrap{max-width:560px;margin:auto}
-.wrap.ancho{max-width:980px}
-.card{background:var(--papel);border-radius:18px;padding:20px;box-shadow:0 1px 0 var(--linea),0 10px 30px rgba(60,20,10,.08);margin-bottom:16px}
-.vivo{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ok)}
+.top h1{font-size:clamp(24px,5.5vw,34px)}
+.marca{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 8px;border-radius:999px;background:rgba(0,0,0,.22);font-size:13px;font-weight:700;letter-spacing:.2px}
+.marca svg{width:14px;height:14px}
+.top .der{margin-left:auto}
+.top .der .btn{background:#fff;color:var(--rojo);min-height:42px;padding:0 14px;font-size:14px}
+.demo{background:var(--mostaza);color:#1c1917;font-size:13px;font-weight:700;text-align:center;padding:6px 12px}
+main{padding:0 max(5vw,16px) 56px;margin-top:-40px;position:relative}
+.wrap{max-width:560px;margin:auto}.wrap.ancho{max-width:1000px}
+.card{background:var(--papel);border-radius:22px;padding:22px;box-shadow:var(--sombra);margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c1917;color:#fff;padding:14px 20px;border-radius:14px;font-weight:600;z-index:9;max-width:92vw;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:sube .25s ease}
+@keyframes sube{from{opacity:0;transform:translate(-50%,10px)}}
+.err{color:#c62828;font-weight:600;font-size:14px;min-height:20px;margin-top:8px}
+.vivo{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ok);font-size:13px}
 .vivo::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:lat 1.6s infinite}
 @keyframes lat{50%{opacity:.25}}
-.pop{animation:pop .9s ease}@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.18);color:var(--mostaza)}100%{transform:scale(1)}}
-tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
-.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--mostaza);color:#1d1716;font-size:12px;margin-left:6px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1716;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-.err{color:#c62828;font-weight:600;font-size:14px;min-height:20px;margin-top:8px}
+.pie-marca{text-align:center;color:var(--suave);font-size:13px;margin-top:22px}
+.pie-marca b{color:var(--ink)}
 </style>
 <div id="demoBar" class="demo hide">Modo demo: los datos quedan solo en este navegador. Los mails se simulan.</div>
+<div class="toldo" aria-hidden="true"></div>
 <header class="top">
   <div class="in">
     <div class="logo" id="logo"><img src="logo.png" alt="" onerror="this.parentNode.innerHTML=emblema()"></div>
-    <div><h1 id="nomLocal">Carnicería</h1><small id="subLocal">Club de puntos</small></div>
-    <div class="der"><button class="btn hide" id="btnInstalar" type="button">Instalar</button></div>
+    <div>
+      <h1 id="nomLocal">Carnicería</h1>
+      <div class="marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h13l-1.5 9H5.2z"/><circle cx="7" cy="8" r="1.4" fill="#8f1d1a"/><rect x="14" y="12" width="7" height="3" rx="1.5" transform="rotate(35 14 12)" fill="currentColor"/></svg><span id="subLocal">Club del Corte</span></div>
+    </div>
+    <div class="der"><button class="btn hide" id="btnInstalar" type="button">Instalar app</button></div>
   </div>
 </header>
 
 <main>
 <!-- ================= CLIENTE ================= -->
 <section id="vCliente" class="wrap">
-
   <style>
-  .tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin-bottom:6px}
-  .tabs button{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--suave);font-weight:700;cursor:pointer}
-  .tabs button.on{background:var(--papel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-  .opt{font-weight:400;color:var(--suave)}
-  .ticket{background:var(--papel);border-radius:18px 18px 0 0;padding:22px 22px 26px;position:relative;margin-bottom:28px;box-shadow:0 10px 30px rgba(60,20,10,.1)}
-  .ticket::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(-45deg,transparent 10px,var(--papel) 0) 0 0/20px 14px,linear-gradient(45deg,transparent 10px,var(--papel) 0) 0 0/20px 14px;background-repeat:repeat-x}
-  .tk-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--suave);border-bottom:2px dashed var(--linea);padding-bottom:12px}
-  .tk-head b{color:var(--ink)}
-  .pts{text-align:center;padding:18px 0 6px}
-  .pts .big{font-size:clamp(76px,24vw,120px);color:var(--rojo);letter-spacing:-2px}
-  .pts span{display:block;font-weight:700;color:var(--suave);margin-top:4px}
-  .nro{display:flex;justify-content:center;gap:8px;align-items:baseline;font-size:14px;color:var(--suave);margin-top:10px}
-  .nro b{font-family:"Archivo Black";font-size:22px;color:var(--ink);letter-spacing:1px}
-  .regla{text-align:center;background:var(--bg);border-radius:10px;padding:8px;font-size:14px;font-weight:600;margin-top:14px}
-  .premios h2{font-size:22px;margin-bottom:12px}
-  .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--linea);align-items:center}
+  .bienv h2{font-size:26px}.bienv p{color:var(--suave);margin:6px 0 16px}
+  .tabs{display:flex;background:var(--bg);border-radius:14px;padding:5px;gap:4px}
+  .tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--suave);font-weight:700;cursor:pointer}
+  .tabs button.on{background:var(--papel);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+  .guardar{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;margin:16px 0 4px;cursor:pointer}
+  .guardar input{width:22px;min-height:22px;accent-color:var(--rojo);flex:none}
+  .cta{display:flex;gap:8px;margin-top:10px}
+  .cta .btn{flex:1;text-align:left;display:flex;justify-content:space-between;align-items:center;min-height:56px}
+  .cta .btn small{opacity:.85;font-weight:600}
+  .x{width:50px;flex:none;min-height:50px;border-radius:12px;border:1.5px solid var(--linea);background:transparent;color:var(--suave);cursor:pointer;font-size:20px}
+
+  .tarjeta{position:relative;overflow:hidden}
+  .tarjeta::before{content:"";position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rojo) 10%,transparent),transparent 70%)}
+  .tk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:relative}
+  .tk-head small{display:block;color:var(--suave);font-size:13px}
+  .tk-head b{font-size:18px}
+  .anillo{position:relative;width:min(240px,64vw);aspect-ratio:1;margin:18px auto 6px}
+  .anillo svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .anillo .fondo{stroke:var(--linea)}
+  .anillo .prog{stroke:var(--rojo);transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+  .anillo .ya{stroke:var(--mostaza)}
+  .anillo .centro{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .anillo .big{font-size:clamp(64px,18vw,88px);color:var(--rojo);letter-spacing:-2px}
+  .anillo span{font-weight:700;color:var(--suave);font-size:14px;margin-top:2px}
+  .pop{animation:pop .9s ease}@keyframes pop{35%{transform:scale(1.15);color:var(--mostaza)}}
+  .meta{text-align:center;font-weight:600;font-size:16px;margin:8px 0 0;text-wrap:balance}
+  .meta b{color:var(--rojo)}
+  .chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .chip{background:var(--bg);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--suave)}
+  .chip b{color:var(--ink);font-family:"Archivo Black";letter-spacing:.5px}
+
+  .pizarra{background:var(--pizarra);color:var(--tiza);border-radius:18px;padding:22px 22px 18px;border:10px solid #6e4a2c;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 14px 30px -12px rgba(0,0,0,.5);position:relative;margin-bottom:18px}
+  .pizarra::after{content:"";position:absolute;inset:0;border-radius:8px;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.06),transparent 60%);pointer-events:none}
+  .pizarra h2{font-family:Caveat,cursive;font-weight:700;font-size:40px;line-height:1;margin-bottom:4px;text-align:center}
+  .pizarra .sub{text-align:center;font-size:14px;opacity:.7;margin-bottom:12px}
+  .pr{padding:12px 0;border-bottom:1px dashed rgba(242,239,230,.22)}
   .pr:last-child{border:0}
-  .pr .n{font-weight:700}
-  .pr .p{font-family:"Archivo Black";font-size:20px;white-space:nowrap;text-align:right}
-  .pr .p small{font-family:Archivo,system-ui,sans-serif;font-size:13px;color:var(--suave)}
-  .pr .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--bg);overflow:hidden}
-  .pr .bar i{display:block;height:100%;background:var(--mostaza);border-radius:6px}
-  .pr.ya .bar i{background:var(--ok)}
-  .pr .est{grid-column:1/-1;font-size:13px;color:var(--suave)}
-  .pr.ya .est{color:var(--ok);font-weight:700}
-  .pie{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .pr .fila1{display:flex;align-items:baseline;gap:8px}
+  .pr .n{font-weight:600;font-size:17px}
+  .pr .dots{flex:1;border-bottom:2px dotted rgba(242,239,230,.35);transform:translateY(-4px);min-width:14px}
+  .pr .p{font-family:Caveat,cursive;font-weight:700;font-size:28px;line-height:1;white-space:nowrap;color:#ffd27a}
+  .pr .bar{height:4px;border-radius:4px;background:rgba(242,239,230,.12);margin-top:8px;overflow:hidden}
+  .pr .bar i{display:block;height:100%;background:rgba(242,239,230,.7);border-radius:4px}
+  .pr .est{font-size:13px;opacity:.75;margin-top:4px}
+  .pr.ya .bar i{background:#ffd27a}
+  .pr.ya .est{opacity:1;color:#ffd27a;font-weight:700}
+  .pie{display:flex;justify-content:center}
   </style>
 
-  <style>.cta{display:flex;gap:8px;margin-top:10px}.cta .btn{flex:1;text-align:left;display:flex;justify-content:space-between;align-items:center}.cta .btn small{opacity:.85;font-weight:600}.cta .x{width:46px;flex:none}
-  .guardar{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;margin:14px 0 4px;cursor:pointer}.guardar input{width:22px;min-height:22px;accent-color:var(--rojo)}</style>
   <div id="cVolver" class="card hide">
     <h2 style="font-size:24px">¿Con qué cuenta entrás?</h2>
     <p style="color:var(--suave);margin:4px 0 4px;font-size:14px">Cuentas guardadas en este celular</p>
     <div id="vLista"></div>
     <button class="btn sec" type="button" id="vOtra" style="width:100%;margin-top:14px">Entrar con otra cuenta</button>
   </div>
-  <div id="cIngreso" class="card">
+
+  <div id="cIngreso" class="card bienv">
+    <h2>Sumá puntos en cada compra</h2>
+    <p id="bReg">Cada $1.000 que gastás es 1 punto. Juntalos y canjealos por carne.</p>
     <div class="tabs" role="tablist">
       <button type="button" class="on" data-t="reg">Quiero sumarme</button>
       <button type="button" data-t="ing">Ya soy cliente</button>
@@ -127,71 +158,84 @@ tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
       <label for="rTel">Teléfono (celular)</label><input id="rTel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="11 2345 6789" required>
       <label for="rMail">Mail <span class="opt">(acá te avisamos cada vez que sumás)</span></label><input id="rMail" name="email" type="email" autocomplete="email" required>
       <label for="rDni">DNI <span class="opt">(opcional)</span></label><input id="rDni" inputmode="numeric">
-      <div class="err" id="rErr"></div>
       <label class="guardar"><input type="checkbox" id="rGuardar"> Guardar mi cuenta en este celular</label>
-      <button class="btn" style="width:100%;margin-top:6px" type="submit">Registrarme y empezar a sumar</button>
+      <div class="err" id="rErr"></div>
+      <button class="btn" style="width:100%" type="submit">Registrarme y empezar a sumar</button>
     </form>
     <form id="fIng" class="hide">
       <label for="iQ">Tu N° de cliente, DNI, teléfono o mail</label><input id="iQ" autocomplete="off" required placeholder="Ej: 1001 o 1123456789 o tu mail">
       <label class="guardar"><input type="checkbox" id="iGuardar"> Guardar mi cuenta en este celular</label>
       <div class="err" id="iErr"></div>
-      <button class="btn" style="width:100%;margin-top:6px" type="submit">Ver mis puntos</button>
+      <button class="btn" style="width:100%" type="submit">Ver mis puntos</button>
     </form>
   </div>
 
   <div id="cPanel" class="hide">
-    <div class="ticket">
-      <div class="tk-head"><span>Cliente<br><b id="cNom"></b></span><span style="text-align:right"><span class="vivo">En vivo</span><br><b id="cHora"></b></span></div>
-      <div class="pts"><div class="big" id="cPts">0</div><span>puntos acumulados</span></div>
-      <div class="nro">Tu N° de cliente <b id="cNro"></b></div>
-      <div class="regla" id="cRegla"></div>
+    <div class="card tarjeta">
+      <div class="tk-head"><div><small>Hola,</small><b id="cNom"></b></div><div style="text-align:right"><span class="vivo">En vivo</span><small id="cHora"></small></div></div>
+      <div class="anillo">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="fondo" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle id="aProg" class="prog" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+        <div class="centro"><div class="big" id="cPts">0</div><span>puntos</span></div>
+      </div>
+      <p class="meta" id="cMeta"></p>
+      <div class="chips"><span class="chip">N° de cliente <b id="cNro"></b></span><span class="chip" id="cRegla"></span></div>
     </div>
-    <div class="card premios"><h2>Premios para canjear</h2><div id="cPremios"></div></div>
-    <div class="pie">
-      <button class="btn sec" type="button" id="cSalir">Salir</button>
-    </div>
+    <div class="pizarra"><h2>Premios</h2><div class="sub">Pedilos en el mostrador</div><div id="cPremios"></div></div>
+    <div class="pie"><button class="btn sec" type="button" id="cSalir">Salir</button></div>
   </div>
+  <p class="pie-marca"><b>Club del Corte</b> · club de puntos de tu carnicería</p>
 </section>
 
 <!-- ================= CARNICERÍA ================= -->
 <section id="vAdmin" class="wrap ancho hide">
   <style>
-  .nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
-  .nav button{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--linea);background:var(--papel);color:var(--ink);font-weight:700;cursor:pointer}
-  .nav button.on{background:var(--ink);color:var(--papel);border-color:var(--ink)}
+  .stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .stat div{background:var(--papel);border-radius:18px;padding:16px 18px;box-shadow:var(--sombra)}
+  .stat b{font-family:"Archivo Black";font-size:clamp(22px,3.4vw,30px);display:block;line-height:1.1}
+  .stat span{font-size:13px;color:var(--suave);font-weight:600}
+  .stat div:first-child b{color:var(--rojo)}
+  @media(max-width:700px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .nav{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding:2px 2px 6px}
+  .nav button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--linea);background:var(--papel);color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center}
+  .nav button.on{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+  .badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--mostaza);color:#1c1917;font-size:12px;margin-left:8px}
   .fila{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-  .fila>*{flex:1 1 180px}
-  .res{margin-top:10px}
-  .it{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border-radius:12px;border:1.5px solid var(--linea);margin-top:8px;cursor:pointer;background:var(--papel);width:100%;text-align:left;color:var(--ink)}
-  .it:hover,.it.on{border-color:var(--rojo)}
+  .fila>*{flex:1 1 200px}
+  .it{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border-radius:14px;border:1.5px solid var(--linea);margin-top:8px;cursor:pointer;background:var(--papel);width:100%;text-align:left;color:var(--ink)}
+  .it:hover,.it.on{border-color:var(--rojo);background:color-mix(in srgb,var(--rojo) 5%,var(--papel))}
   .it small{color:var(--suave);display:block}
-  .it b.p{font-family:"Archivo Black";font-size:20px;white-space:nowrap}
-  .sel{background:var(--bg);border-radius:14px;padding:16px;margin-top:14px}
-  .sel h3{font-size:22px}
-  .calc{font-family:"Archivo Black";font-size:clamp(34px,8vw,48px);color:var(--rojo);line-height:1;margin:8px 0}
+  .it b.p{font-family:"Archivo Black";font-size:20px;white-space:nowrap;color:var(--rojo)}
+  .sel{background:var(--bg);border-radius:18px;padding:18px;margin-top:14px}
+  .sel h3{font-size:24px}
+  .calc{font-family:"Archivo Black";font-size:clamp(36px,8vw,50px);color:var(--rojo);line-height:1;margin:10px 0}
   .calc small{font-family:Archivo,system-ui,sans-serif;font-size:15px;color:var(--suave);font-weight:600}
+  .previa{font-weight:700;margin-top:8px;min-height:24px;color:var(--ok)}
   table{width:100%;border-collapse:collapse;font-size:15px}
-  th{text-align:left;font-size:13px;color:var(--suave);font-weight:600;padding:8px;border-bottom:1.5px solid var(--linea)}
-  td{padding:10px 8px;border-bottom:1px solid var(--linea)}
+  th{text-align:left;font-size:13px;color:var(--suave);font-weight:600;padding:10px 8px;border-bottom:1.5px solid var(--linea)}
+  td{padding:12px 8px;border-bottom:1px solid var(--linea)}
+  tbody tr:hover td{background:color-mix(in srgb,var(--rojo) 4%,transparent)}
   td.n,th.n{text-align:right;white-space:nowrap}
+  tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
   .scroll{overflow-x:auto}
-  .canje{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea)}
-  .canje .btn{min-height:40px;font-size:14px}
-  .pe{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:center;margin-bottom:8px}
-    .x{min-height:44px;border-radius:10px;border:1.5px solid var(--linea);background:transparent;color:var(--suave);cursor:pointer;font-size:18px}
-  .qrbox{display:grid;place-items:center;text-align:center;gap:10px;padding:10px}
-  #qr{background:#fff;padding:14px;border-radius:14px}
-  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-  .stat div{background:var(--papel);border-radius:14px;padding:14px;box-shadow:0 1px 0 var(--linea)}
-  .stat b{font-family:"Archivo Black";font-size:26px;display:block}
-  .stat span{font-size:13px;color:var(--suave)}
+  .canje{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea)}
+  .canje .btn{min-height:40px;font-size:14px;padding:0 14px}
+  .pe{display:grid;grid-template-columns:minmax(0,1fr) 120px 50px;gap:8px;align-items:center;margin-bottom:8px}
+  @media(max-width:600px){.pe{grid-template-columns:minmax(0,1fr) 84px 50px}}
+  .qrbox{display:grid;place-items:center;text-align:center;gap:12px;padding:18px;border:2px dashed var(--linea);border-radius:20px;margin-bottom:16px}
+  #qr{background:#fff;padding:16px;border-radius:16px;box-shadow:var(--sombra)}
   .mov{font-size:14px}
-  @media(max-width:600px){.pe{grid-template-columns:minmax(0,1fr) 84px 44px}}
-  @media print{body *{visibility:hidden}#printQR,#printQR *{visibility:visible}#printQR{position:fixed;inset:0;display:grid;place-items:center}}
+  .mail{border:1.5px solid var(--linea);border-radius:18px;padding:18px;margin-bottom:18px;background:light-dark(#fffaf3,#211a15)}
+  .mail h3{font-size:20px;display:flex;align-items:center;gap:10px}
+  .mail .para{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .mail .para label{margin:0;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:12px;border:1.5px solid var(--linea);background:var(--papel);cursor:pointer;font-weight:600}
+  .mail .para input{width:18px;min-height:18px;accent-color:var(--rojo)}
+  .mail textarea{min-height:130px;resize:vertical}
+  .cupo{font-size:13px;color:var(--suave);margin-top:8px}
+  @media print{body *{visibility:hidden}#printQR,#printQR *{visibility:visible}#printQR{position:fixed;inset:0;border:0}}
   </style>
 
   <div id="aLogin" class="card" style="max-width:420px;margin:0 auto 16px">
-    <h2 style="font-size:26px">Mostrador</h2>
+    <h2 style="font-size:28px">Mostrador</h2>
     <p style="color:var(--suave);margin:6px 0 0">Ingresá el PIN de la carnicería.</p>
     <form id="fPin"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
     <div class="err" id="pErr"></div><button class="btn" style="width:100%" type="submit">Entrar</button></form>
@@ -204,25 +248,40 @@ tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
       <button type="button" data-v="clientes">Clientes<span class="badge hide" id="bNuevos"></span></button>
       <button type="button" data-v="premios">Premios</button>
       <button type="button" data-v="ajustes">$ por punto y ajustes</button>
-      <button type="button" data-v="qr">QR para el mostrador</button>
+      <button type="button" data-v="qr">QR del mostrador</button>
     </nav>
 
     <div class="card av" id="av-cargar">
       <label for="bQ" style="margin-top:0">Buscar cliente (N°, teléfono, DNI o nombre)</label>
       <input id="bQ" autocomplete="off" placeholder="Ej: 1001 o 1123456789 o Juan">
-      <div class="res" id="bRes"></div>
+      <div id="bRes"></div>
       <div id="selBox"></div>
     </div>
 
     <div class="card av hide" id="av-clientes">
+      <div class="fila" style="justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="font-size:22px;flex:1 1 auto">Listado de clientes <span id="lCant" style="color:var(--suave);font-family:Archivo;font-size:16px"></span></h3>
+        <button class="btn" type="button" id="mAbrir" style="flex:0 0 auto">✉ Mandar mail a clientes</button>
+      </div>
+      <div class="mail hide" id="mailBox">
+        <h3>Mail a clientes</h3>
+        <div class="para" role="radiogroup" aria-label="Destinatarios">
+          <label><input type="radio" name="para" value="todos" checked> <span id="pTodos">Todos</span></label>
+          <label><input type="radio" name="para" value="filtro"> <span id="pFiltro">Solo los del filtro</span></label>
+        </div>
+        <label for="mAsunto">Asunto</label><input id="mAsunto" placeholder="Ej: ¡Este sábado 2x1 en chorizos!">
+        <label for="mTexto">Mensaje</label><textarea id="mTexto" placeholder="Escribí el mensaje. Cada mail empieza con «Hola, nombre» y termina con los puntos que tiene cada cliente."></textarea>
+        <div class="cupo" id="mCupo"></div>
+        <div class="fila" style="margin-top:12px"><button class="btn sec" type="button" id="mCancelar">Cancelar</button><button class="btn" type="button" id="mEnviar">Enviar</button></div>
+      </div>
       <div class="fila"><input id="lQ" placeholder="Filtrar por nombre, N°, teléfono o mail" aria-label="Filtrar clientes">
-      <select id="lOrd" aria-label="Ordenar"><option value="puntos">Más puntos</option><option value="nro">N° de cliente</option><option value="gastado">Más gastado</option><option value="ultimo">Última compra</option></select></div>
+      <select id="lOrd" aria-label="Ordenar" style="flex:0 1 220px"><option value="puntos">Más puntos</option><option value="nro">N° de cliente</option><option value="gastado">Más gastado</option><option value="ultimo">Última compra</option></select></div>
       <div class="scroll" style="margin-top:12px"><table><thead><tr><th>N°</th><th>Nombre</th><th>Teléfono</th><th>Mail</th><th class="n">Puntos</th><th class="n">Gastado</th><th>Últ. mov.</th></tr></thead><tbody id="lBody"></tbody></table></div>
     </div>
 
     <div class="card av hide" id="av-premios">
       <h3 style="font-size:22px;margin-bottom:6px">Tabla de premios</h3>
-      <p style="color:var(--suave);margin:0 0 14px;font-size:14px">Premio · puntos que cuesta. Lo que guardes acá es lo que ven los clientes.</p>
+      <p style="color:var(--suave);margin:0 0 14px;font-size:14px">Premio y puntos que cuesta. Lo que guardes acá es lo que ven los clientes en la pizarra.</p>
       <div id="peList"></div>
       <div class="fila" style="margin-top:12px"><button class="btn sec" type="button" id="peAdd">+ Agregar premio</button><button class="btn" type="button" id="peSave">Guardar premios</button></div>
     </div>
@@ -232,15 +291,16 @@ tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
       <label for="ajPp">Cada cuántos pesos se da 1 punto</label><input id="ajPp" type="number" min="1" inputmode="numeric">
       <p style="color:var(--suave);font-size:14px;margin:6px 0 0" id="ajEj"></p>
       <label for="ajPin">PIN nuevo <span class="opt">(dejar vacío para no cambiarlo, mínimo 4 números)</span></label><input id="ajPin" type="password" inputmode="numeric" autocomplete="new-password">
-      <button class="btn" type="button" id="ajSave" style="margin-top:14px">Guardar ajustes</button>
+      <button class="btn" type="button" id="ajSave" style="margin-top:16px">Guardar ajustes</button>
     </div>
 
     <div class="card av hide" id="av-qr">
       <div class="qrbox" id="printQR">
-        <h2 id="qrNom" style="font-size:28px"></h2>
-        <div style="font-weight:700">Escaneá, registrate y sumá puntos en cada compra</div>
+        <h2 id="qrNom" style="font-size:30px"></h2>
+        <div style="font-weight:700;font-size:18px">Escaneá, registrate y sumá puntos en cada compra</div>
         <div id="qr"></div>
         <div style="font-size:13px;color:var(--suave);overflow-wrap:anywhere" id="qrUrl"></div>
+        <div style="font-weight:700;color:var(--rojo)">Club del Corte</div>
       </div>
       <div class="fila" style="justify-content:center"><button class="btn" type="button" id="qrPrint" style="flex:0 1 220px">Imprimir</button><button class="btn sec" type="button" id="qrCopy" style="flex:0 1 220px">Copiar link</button></div>
     </div>
@@ -249,11 +309,11 @@ tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
 </section>
 </main>
 
-<div id="toast" class="toast hide"></div>
+<div id="toast" class="toast hide" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-function emblema(){return '<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><path d="M14 30c0-11 9-19 21-19 10 0 17 7 17 16 0 6-3 9-3 14 0 6-6 10-13 10-9 0-12-5-17-7-3-1-5-6-5-14z" fill="#9e1f18"/><path d="M20 30c0-7 6-12 14-12 6 0 11 4 11 10" fill="none" stroke="#f6d7cf" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="34" r="5" fill="#f6d7cf"/><circle cx="36" cy="34" r="2" fill="#fff"/></svg>'}
+function emblema(){return '<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path d="M10 18h34l-4 24H14z" fill="#8f1d1a"/><circle cx="20" cy="26" r="3.2" fill="#fff"/><rect x="38" y="36" width="20" height="8" rx="4" transform="rotate(32 38 36)" fill="#3a2a22"/><path d="M12 20h30" stroke="#d9534f" stroke-width="2"/></svg>'}
 {
 const C=window.CARNI, DEMO=!C.API_URL;
 document.documentElement.style.setProperty('--c',C.COLOR);
@@ -261,7 +321,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pesos=n=>'$'+Math.round(n).toLocaleString('es-AR');
 const st={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),3800)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),4000)}
 const soloNum=s=>String(s||'').replace(/\D/g,'');
 
 /* ---------- Backend DEMO (imita al Apps Script) ---------- */
@@ -292,8 +352,10 @@ function demo(a,d){mem=null;const D=db();
   if(a==='canjear'){const c=bus(d.nro),p=D.premios.find(x=>String(x.id)===String(d.premioId));if(!c||!p)return{ok:false,error:'No encontrado'};if(c.puntos<p.puntos)return{ok:false,error:'No le alcanzan los puntos'};
     c.puntos-=p.puntos;c.ultimo=hoy();D.movs.push({nro:c.nro,fecha:new Date().toLocaleString('es-AR'),tipo:'CANJE',monto:0,puntos:-p.puntos,detalle:p.premio});save();return{ok:true,saldo:c.puntos}}
   if(a==='movimientos')return{ok:true,movimientos:D.movs.filter(m=>String(m.nro)===String(d.nro)).reverse()};
-  if(a==='guardarPremios'){D.premios=d.premios.filter(p=>String(p.premio).trim()&&p.activo!==false).map((p,i)=>({id:i+1,premio:String(p.premio).trim(),puntos:Math.max(1,Math.round(+p.puntos||1))}));save();return{ok:true,premios:prem()}}
+  if(a==='guardarPremios'){D.premios=d.premios.filter(p=>String(p.premio).trim()).map((p,i)=>({id:i+1,premio:String(p.premio).trim(),puntos:Math.max(1,Math.round(+p.puntos||1))}));save();return{ok:true,premios:prem()}}
   if(a==='guardarConfig'){if(d.nombre)D.cfg.nombre=d.nombre;if(+d.pesosPorPunto>0)D.cfg.pesosPorPunto=+d.pesosPorPunto;if(d.nuevoPin&&String(d.nuevoPin).length>=4)D.cfg.pin=String(d.nuevoPin);save();return{ok:true}}
+  if(a==='cuotaMail')return{ok:true,restantes:100};
+  if(a==='mailMasivo'){const f=(d.nros||[]).map(String);const L=D.clientes.filter(c=>!f.length||f.includes(String(c.nro)));return{ok:true,enviados:L.length,total:L.length,sinCupo:0,restantes:100-L.length}}
   return{ok:false,error:'Acción desconocida'}}
 
 async function api(accion,datos={}){
@@ -301,23 +363,29 @@ async function api(accion,datos={}){
   try{const r=await fetch(C.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion,datos})});return await r.json()}
   catch(e){return{ok:false,error:'Sin conexión. Probá de nuevo.'}}
 }
-async function ocupado(btn,fn){btn.disabled=true;const t=btn.textContent;btn.textContent='Un momento…';try{return await fn()}finally{btn.disabled=false;btn.textContent=t}}
+async function ocupado(btn,fn){btn.disabled=true;const t=btn.innerHTML;btn.textContent='Un momento…';try{return await fn()}finally{btn.disabled=false;btn.innerHTML=t}}
 
 /* ---------- Cabecera ---------- */
 let INFO={nombre:C.NOMBRE,pesosPorPunto:1000,premios:[]};
-function pintarCabecera(){$('#nomLocal').textContent=INFO.nombre;document.title=INFO.nombre+' · Puntos'}
+function pintarCabecera(){$('#nomLocal').textContent=INFO.nombre;document.title=INFO.nombre+' · Club del Corte';$('#bReg').textContent=`Cada ${pesos(INFO.pesosPorPunto)} que gastás es 1 punto. Juntalos y canjealos por premios.`}
 if(DEMO)$('#demoBar').classList.remove('hide');
 
 /* ---------- Vista cliente ---------- */
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#fReg').classList.toggle('hide',b.dataset.t!=='reg');$('#fIng').classList.toggle('hide',b.dataset.t!=='ing')});
+let ultPts=null,pollC=false,ACTUAL=null;
 function mostrarCliente(c,premios){
-  ACTUAL=c.nro;
-  $('#cIngreso').classList.add('hide');$('#cPanel').classList.remove('hide');
+  ACTUAL=c.nro;premios=premios||[];
+  $('#cIngreso').classList.add('hide');$('#cVolver').classList.add('hide');$('#cPanel').classList.remove('hide');
   ultPts=c.puntos;$('#cNom').textContent=c.nombre;$('#cNro').textContent=c.nro;$('#cPts').textContent=c.puntos;
-  $('#cHora').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
-  $('#cRegla').textContent='Cada '+pesos(INFO.pesosPorPunto)+' de compra = 1 punto';
-  $('#cPremios').innerHTML=(premios||[]).map(p=>{const ya=c.puntos>=p.puntos,pc=Math.min(100,Math.round(c.puntos/p.puntos*100));
-    return `<div class="pr ${ya?'ya':''}"><div class="n">${esc(p.premio)}</div><div class="p">${esc(p.puntos)} <small>pts</small></div><div class="bar"><i style="width:${pc}%"></i></div><div class="est">${ya?'¡Ya lo podés canjear! Pedilo en el mostrador':'Te faltan '+(p.puntos-c.puntos)+' puntos'}</div></div>`}).join('')||'<p style="color:var(--suave)">Todavía no hay premios cargados.</p>';
+  $('#cHora').textContent='Actualizado '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+  $('#cRegla').textContent=pesos(INFO.pesosPorPunto)+' = 1 punto';
+  const sig=premios.find(p=>p.puntos>c.puntos),canje=premios.filter(p=>p.puntos<=c.puntos).pop();
+  const meta=sig||premios[premios.length-1],pc=meta?Math.min(1,c.puntos/meta.puntos):0;
+  const prog=$('#aProg');prog.style.strokeDashoffset=(326.7*(1-pc)).toFixed(1);prog.classList.toggle('ya',!sig&&!!canje);
+  $('#cMeta').innerHTML=!premios.length?'':canje&&!sig?`¡Ya podés canjear <b>${esc(canje.premio)}</b>!`:
+    `Te faltan <b>${esc(sig.puntos-c.puntos)} puntos</b> para ${esc(sig.premio)}`+(canje?`<br><small style="color:var(--ok)">Ya podés canjear ${esc(canje.premio)}</small>`:'');
+  $('#cPremios').innerHTML=premios.map(p=>{const ya=c.puntos>=p.puntos,w=Math.min(100,Math.round(c.puntos/p.puntos*100));
+    return `<div class="pr ${ya?'ya':''}"><div class="fila1"><span class="n">${esc(p.premio)}</span><span class="dots"></span><span class="p">${esc(p.puntos)} pts</span></div><div class="bar"><i style="width:${w}%"></i></div><div class="est">${ya?'✓ ¡Ya lo podés canjear!':'Te faltan '+(p.puntos-c.puntos)+' puntos'}</div></div>`}).join('')||'<p style="opacity:.7;text-align:center">Todavía no hay premios cargados.</p>';
 }
 $('#fReg').onsubmit=e=>{e.preventDefault();const b=e.submitter||$('#fReg .btn');ocupado(b,async()=>{
   const r=await api('registrar',{nombre:$('#rNom').value,telefono:$('#rTel').value,email:$('#rMail').value,dni:$('#rDni').value});
@@ -325,9 +393,7 @@ $('#fReg').onsubmit=e=>{e.preventDefault();const b=e.submitter||$('#fReg .btn');
   if($('#rGuardar').checked)guardarCuenta(r.cliente);mostrarCliente(r.cliente,r.premios);toast(r.existente?'Ya estabas registrado/a. ¡Estos son tus puntos!':'¡Listo! Tu N° de cliente es '+r.cliente.nro)})};
 $('#fIng').onsubmit=e=>{e.preventDefault();const b=e.submitter||$('#fIng .btn');ocupado(b,async()=>{
   const r=await api('consultar',{q:$('#iQ').value});if(!r.ok){$('#iErr').textContent=r.error;return}$('#iErr').textContent='';if($('#iGuardar').checked)guardarCuenta(r.cliente);$('#iQ').value='';mostrarCliente(r.cliente,r.premios)})};
-async function refrescarCliente(){const n=ACTUAL;if(!n)return;const r=await api('consultar',{q:String(n)});if(r.ok)mostrarCliente(r.cliente,r.premios)}
-/* --- Cliente en vivo: consulta sus puntos cada 4 segundos --- */
-let ultPts=null,pollC=false,ACTUAL=null;
+/* Cliente en vivo: consulta sus puntos cada 4 segundos */
 async function pollCliente(){const n=ACTUAL;if(!n||pollC||document.hidden||$('#cPanel').classList.contains('hide'))return;pollC=true;
   try{const r=await api('consultar',{q:String(n)});if(!r.ok)return;const antes=ultPts,ahora=r.cliente.puntos;mostrarCliente(r.cliente,r.premios);
     if(antes!==null&&ahora!==antes){const el=$('#cPts');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
@@ -335,9 +401,19 @@ async function pollCliente(){const n=ACTUAL;if(!n||pollC||document.hidden||$('#c
   finally{pollC=false}}
 setInterval(pollCliente,4000);
 $('#cSalir').onclick=()=>{ACTUAL=null;ultPts=null;$('#cPanel').classList.add('hide');inicioCliente()};
+/* Cuentas guardadas (solo si el cliente marcó "Guardar") */
+const cuentas=()=>{const c=st.get('cp_cuentas');return Array.isArray(c)?c:[]};
+function guardarCuenta(c){const l=cuentas().filter(x=>String(x.nro)!==String(c.nro));l.unshift({nro:c.nro,nombre:c.nombre});st.set('cp_cuentas',l.slice(0,5))}
+function inicioCliente(){st.del('cp_cliente');const l=cuentas();$('#cPanel').classList.add('hide');
+  if(!l.length){$('#cVolver').classList.add('hide');$('#cIngreso').classList.remove('hide');return}
+  $('#vLista').innerHTML=l.map(c=>`<div class="cta"><button class="btn" type="button" data-n="${esc(c.nro)}"><span>${esc(c.nombre)}</span><small>N° ${esc(c.nro)}</small></button><button class="x" type="button" data-b="${esc(c.nro)}" title="Olvidar esta cuenta" aria-label="Olvidar ${esc(c.nombre)}">×</button></div>`).join('');
+  $$('#vLista [data-n]').forEach(b=>b.onclick=()=>ocupado(b,async()=>{const r=await api('consultar',{q:b.dataset.n});if(!r.ok){toast(r.error);return}mostrarCliente(r.cliente,r.premios)}));
+  $$('#vLista [data-b]').forEach(b=>b.onclick=()=>{st.set('cp_cuentas',cuentas().filter(x=>String(x.nro)!==b.dataset.b));inicioCliente()});
+  $('#cIngreso').classList.add('hide');$('#cVolver').classList.remove('hide')}
+$('#vOtra').onclick=()=>{$('#cVolver').classList.add('hide');$('#cIngreso').classList.remove('hide');$$('.tabs button')[1].click();$('#iQ').focus()};
 
 /* ---------- Vista carnicería ---------- */
-let PIN=null,CL=[],PR=[],SEL=null,CARGADO=false;
+let PIN=null,CL=[],PR=[],SEL=null,CARGADO=false;const NUEVOS=new Set();
 try{PIN=sessionStorage.getItem('cp_pin')}catch(e){}
 $('#fPin').onsubmit=e=>{e.preventDefault();ocupado(e.submitter||$('#fPin .btn'),async()=>{const p=$('#pin').value;const r=await api('login',{pin:p});
   if(!r.ok){$('#pErr').textContent=r.error;return}PIN=p;try{sessionStorage.setItem('cp_pin',p)}catch(e){}entrarAdmin()})};
@@ -347,8 +423,8 @@ async function entrarAdmin(){try{if(window.Notification&&Notification.permission
 function salirAdmin(){PIN=null;try{sessionStorage.removeItem('cp_pin')}catch(e){}$('#aPanel').classList.add('hide');$('#aLogin').classList.remove('hide')}
 $('#aSalir').onclick=salirAdmin;
 function stats(){const tot=CL.reduce((s,c)=>s+c.puntos,0),can=CL.filter(c=>PR.length&&c.puntos>=PR[0].puntos).length;
-  $('#aStat').innerHTML=`<div><b>${CL.length}</b><span>clientes registrados</span></div><div><b>${tot.toLocaleString('es-AR')}</b><span>puntos en circulación</span></div><div><b>${can}</b><span>pueden canjear algo</span></div><div><b>${pesos(INFO.pesosPorPunto)}</b><span>por cada punto</span></div>`}
-$$('#aNav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='clientes'){NUEVOS.clear();$('#bNuevos').classList.add('hide');setTimeout(listar,4000)}$$('#aNav button').forEach(x=>x.classList.toggle('on',x===b));$$('.av').forEach(v=>v.classList.toggle('hide',v.id!=='av-'+b.dataset.v))});
+  $('#aStat').innerHTML=`<div><b>${CL.length}</b><span>clientes</span></div><div><b>${tot.toLocaleString('es-AR')}</b><span>puntos en circulación</span></div><div><b>${can}</b><span>pueden canjear</span></div><div><b>${pesos(INFO.pesosPorPunto)}</b><span>por cada punto</span></div>`}
+$$('#aNav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='clientes'){NUEVOS.size&&setTimeout(()=>{NUEVOS.clear();listar()},6000);$('#bNuevos').classList.add('hide')}$$('#aNav button').forEach(x=>x.classList.toggle('on',x===b));$$('.av').forEach(v=>v.classList.toggle('hide',v.id!=='av-'+b.dataset.v))});
 
 function filtra(q){q=String(q||'').trim().toLowerCase();if(!q)return[];const n=soloNum(q);
   return CL.filter(c=>(n&&(String(c.nro)===n||c.telefono.includes(n)||(c.dni&&c.dni.includes(n))))||c.nombre.toLowerCase().includes(q)||String(c.email).toLowerCase().includes(q)).slice(0,8)}
@@ -361,7 +437,7 @@ function pintarSel(){if(!SEL){$('#selBox').innerHTML='';return}const c=SEL;
   $('#selBox').innerHTML=`<div class="sel"><h3>${esc(c.nombre)}</h3><div style="color:var(--suave);font-size:14px">N° ${esc(c.nro)} · ${esc(c.telefono)} · ${esc(c.email)}</div>
   <div class="calc"><span id="mPts">${esc(c.puntos)}</span> <small>puntos actuales</small></div>
   <div class="fila"><div><label for="mMonto">Monto de la compra ($)</label><input id="mMonto" type="number" min="1" inputmode="numeric" placeholder="Ej: 18500"></div><button class="btn" type="button" id="mSumar" style="flex:0 1 220px">Sumar puntos</button></div>
-  <div id="mCalc" style="font-weight:700;margin-top:8px;min-height:24px"></div>
+  <div id="mCalc" class="previa"></div>
   <h3 style="font-size:18px;margin-top:18px">Canjear premio</h3><div id="mCanje"></div>
   <h3 style="font-size:18px;margin-top:18px">Últimos movimientos</h3><div id="mMov" class="mov"><p style="color:var(--suave)">Cargando…</p></div></div>`;
   $('#mMonto').oninput=()=>{const m=+$('#mMonto').value||0;$('#mCalc').textContent=m>0?`= ${Math.floor(m/INFO.pesosPorPunto)} puntos (queda en ${c.puntos+Math.floor(m/INFO.pesosPorPunto)})`:''};
@@ -376,19 +452,37 @@ function pintarSel(){if(!SEL){$('#selBox').innerHTML='';return}const c=SEL;
   setTimeout(()=>{const i=$('#mMonto');if(i)i.focus()},50)}
 async function recargarSel(nro){await cargarTodo();SEL=CL.find(c=>String(c.nro)===String(nro));pintarSel()}
 
+let VISTOS=[];
 function listar(){const q=$('#lQ').value.trim().toLowerCase(),n=soloNum(q),o=$('#lOrd').value;
   const fec=s=>{const [d,m,y]=String(s||'').split('/');return +(y+m+d)||0};
   let L=CL.filter(c=>!q||c.nombre.toLowerCase().includes(q)||String(c.email).toLowerCase().includes(q)||(n&&(String(c.nro).includes(n)||c.telefono.includes(n))));
   L.sort((a,b)=>o==='nro'?a.nro-b.nro:o==='gastado'?b.gastado-a.gastado:o==='ultimo'?fec(b.ultimo)-fec(a.ultimo):b.puntos-a.puntos);
+  VISTOS=L;$('#lCant').textContent=q?`(${L.length} de ${CL.length})`:`(${CL.length})`;pintarPara();
   $('#lBody').innerHTML=L.map(c=>`<tr data-n="${esc(c.nro)}" class="${NUEVOS.has(c.nro)?'nuevo':''}" style="cursor:pointer"><td>${esc(c.nro)}</td><td><b>${esc(c.nombre)}</b></td><td>${esc(c.telefono)}</td><td>${esc(c.email)}</td><td class="n"><b>${esc(c.puntos)}</b></td><td class="n">${pesos(c.gastado)}</td><td>${esc(c.ultimo)}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--suave)">No hay clientes todavía.</td></tr>';
   $$('#lBody tr[data-n]').forEach(r=>r.onclick=()=>{$('#aNav button[data-v=cargar]').click();$('#bQ').value=r.dataset.n;elegir(r.dataset.n)})}
 $('#lQ').oninput=listar;$('#lOrd').onchange=listar;
 
-function pintarPremiosEdit(lista){lista=lista||PR.map(p=>({premio:p.premio,puntos:p.puntos,activo:true}));
+/* --- Mail a clientes --- */
+const conMail=L=>L.filter(c=>/@/.test(String(c.email)));
+function pintarPara(){$('#pTodos').textContent=`Todos (${conMail(CL).length})`;const f=$('#lQ').value.trim();$('#pFiltro').textContent=f?`Solo los del filtro (${conMail(VISTOS).length})`:'Solo los del filtro (escribí arriba)'}
+$('#mAbrir').onclick=async()=>{$('#mailBox').classList.remove('hide');$('#mAsunto').focus();pintarPara();$('#mCupo').textContent='Revisando cuántos mails podés mandar hoy…';
+  const r=await api('cuotaMail',{pin:PIN});$('#mCupo').textContent=r.ok?`Hoy podés mandar ${r.restantes} mails más (límite diario de Gmail).`:''};
+$('#mCancelar').onclick=()=>$('#mailBox').classList.add('hide');
+{let arm=false;$('#mEnviar').onclick=e=>{const as=$('#mAsunto').value.trim(),tx=$('#mTexto').value.trim();
+  if(as.length<2||tx.length<2){toast('Completá el asunto y el mensaje');return}
+  const soloF=$('input[name=para]:checked').value==='filtro'&&$('#lQ').value.trim();const dest=soloF?conMail(VISTOS):conMail(CL);
+  if(!dest.length){toast('No hay clientes con mail para mandar');return}
+  if(!arm){arm=true;e.target.textContent=`¿Enviar a ${dest.length}? Tocá de nuevo`;setTimeout(()=>{arm=false;e.target.textContent='Enviar'},4000);return}
+  arm=false;e.target.textContent='Enviar';ocupado(e.target,async()=>{const r=await api('mailMasivo',{pin:PIN,asunto:as,mensaje:tx,nros:soloF?dest.map(c=>c.nro):[]});
+    if(!r.ok){toast(r.error);return}
+    toast(`✉ Enviado a ${r.enviados} de ${r.total} clientes`+(r.sinCupo?`. ${r.sinCupo} quedaron sin enviar por el límite diario.`:'.')+(DEMO?' (demo)':''));
+    $('#mAsunto').value='';$('#mTexto').value='';$('#mailBox').classList.add('hide')})}}
+
+function pintarPremiosEdit(lista){lista=lista||PR.map(p=>({premio:p.premio,puntos:p.puntos}));
   $('#peList').innerHTML=lista.map((p,i)=>`<div class="pe"><input value="${esc(p.premio)}" placeholder="Ej: 1 kg de vacío" aria-label="Premio ${i+1}" data-k="premio"><input type="number" min="1" value="${esc(p.puntos)}" aria-label="Puntos" data-k="puntos"><button class="x" type="button" title="Quitar" aria-label="Quitar">×</button></div>`).join('');
   $$('#peList .x').forEach((b,i)=>b.onclick=()=>{const l=leerPremios();l.splice(i,1);pintarPremiosEdit(l)})}
 function leerPremios(){return $$('#peList .pe').map(r=>({premio:r.querySelector('[data-k=premio]').value,puntos:+r.querySelector('[data-k=puntos]').value}))}
-$('#peAdd').onclick=()=>{const l=leerPremios();l.push({premio:'',puntos:'',activo:true});pintarPremiosEdit(l);const ins=$$('#peList .pe input[data-k=premio]');ins[ins.length-1].focus()};
+$('#peAdd').onclick=()=>{const l=leerPremios();l.push({premio:'',puntos:''});pintarPremiosEdit(l);const ins=$$('#peList .pe input[data-k=premio]');ins[ins.length-1].focus()};
 $('#peSave').onclick=e=>ocupado(e.target,async()=>{const r=await api('guardarPremios',{pin:PIN,premios:leerPremios()});if(!r.ok){toast(r.error);return}toast('Premios guardados');await cargarTodo();pintarPremiosEdit()});
 
 function pintarAjustes(){$('#ajNom').value=INFO.nombre;$('#ajPp').value=INFO.pesosPorPunto;ejemplo()}
@@ -400,13 +494,13 @@ $('#ajSave').onclick=e=>ocupado(e.target,async()=>{const np=$('#ajPin').value;if
 
 function urlCliente(){return location.href.split('#')[0].split('?')[0]}
 function pintarQR(){$('#qrNom').textContent=INFO.nombre;$('#qrUrl').textContent=urlCliente();$('#qr').innerHTML='';
-  if(window.QRCode)new QRCode($('#qr'),{text:urlCliente(),width:240,height:240,colorDark:'#1d1716',colorLight:'#ffffff'});else $('#qr').textContent='(No se pudo cargar el generador de QR)'}
+  if(window.QRCode)new QRCode($('#qr'),{text:urlCliente(),width:240,height:240,colorDark:'#1c1917',colorLight:'#ffffff'});else $('#qr').textContent='(No se pudo cargar el generador de QR)'}
 $('#qrPrint').onclick=()=>{try{window.print()}catch(e){toast('Tu navegador no deja imprimir desde acá')}};
 $('#qrCopy').onclick=()=>{navigator.clipboard.writeText(urlCliente()).then(()=>toast('Link copiado'),()=>toast(urlCliente()))};
 
 /* ---------- Ruteo: #carniceria = mostrador ---------- */
 function ruta(){const adm=location.hash==='#carniceria';$('#vCliente').classList.toggle('hide',adm);$('#vAdmin').classList.toggle('hide',!adm);
-  $('#subLocal').textContent=adm?'Mostrador · Panel de la carnicería':'Club de puntos';if(adm&&PIN&&$('#aPanel').classList.contains('hide'))entrarAdmin()}
+  $('#subLocal').textContent=adm?'Club del Corte · Mostrador':'Club del Corte';if(adm&&PIN&&$('#aPanel').classList.contains('hide'))entrarAdmin()}
 window.addEventListener('hashchange',ruta);
 
 /* ---------- Instalar como app ---------- */
@@ -416,7 +510,7 @@ $('#btnInstalar').onclick=async()=>{if(!instalar)return;instalar.prompt();await 
 if('serviceWorker' in navigator&&/github\.io$|localhost/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 
 /* --- Mostrador en vivo: revisa clientes y puntos cada 5 segundos --- */
-const NUEVOS=new Set();let pollA=false;
+let pollA=false;
 async function pollAdmin(){if(!PIN||!CARGADO||pollA||document.hidden||$('#aPanel').classList.contains('hide')||location.hash!=='#carniceria')return;pollA=true;
   try{const r=await api('clientes',{pin:PIN});if(!r.ok)return;
     const prev=new Map(CL.map(c=>[String(c.nro),c.puntos]));const nuevos=r.clientes.filter(c=>!prev.has(String(c.nro)));
@@ -434,18 +528,7 @@ let actx=null;function beep(){try{actx=actx||new (window.AudioContext||window.we
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollCliente();pollAdmin()}});
 
 /* ---------- Arranque ---------- */
-pintarCabecera();ruta();
-/* --- Cuentas guardadas (solo si el cliente marcó "Guardar") --- */
-const cuentas=()=>{const c=st.get('cp_cuentas');return Array.isArray(c)?c:[]};
-function guardarCuenta(c){const l=cuentas().filter(x=>String(x.nro)!==String(c.nro));l.unshift({nro:c.nro,nombre:c.nombre});st.set('cp_cuentas',l.slice(0,5))}
-function inicioCliente(){st.del('cp_cliente');const l=cuentas();$('#cPanel').classList.add('hide');
-  if(!l.length){$('#cVolver').classList.add('hide');$('#cIngreso').classList.remove('hide');return}
-  $('#vLista').innerHTML=l.map(c=>`<div class="cta"><button class="btn" type="button" data-n="${esc(c.nro)}"><span>${esc(c.nombre)}</span><small>N° ${esc(c.nro)}</small></button><button class="x" type="button" data-b="${esc(c.nro)}" title="Olvidar esta cuenta" aria-label="Olvidar ${esc(c.nombre)}">×</button></div>`).join('');
-  $$('#vLista [data-n]').forEach(b=>b.onclick=()=>ocupado(b,async()=>{const r=await api('consultar',{q:b.dataset.n});if(!r.ok){toast(r.error);return}$('#cVolver').classList.add('hide');mostrarCliente(r.cliente,r.premios)}));
-  $$('#vLista [data-b]').forEach(b=>b.onclick=()=>{st.set('cp_cuentas',cuentas().filter(x=>String(x.nro)!==b.dataset.b));inicioCliente()});
-  $('#cIngreso').classList.add('hide');$('#cVolver').classList.remove('hide')}
-$('#vOtra').onclick=()=>{$('#cVolver').classList.add('hide');$('#cIngreso').classList.remove('hide');$$('.tabs button')[1].click();$('#iQ').focus()};
-inicioCliente();
+pintarCabecera();ruta();inicioCliente();
 api('info').then(r=>{if(r.ok){INFO=r;pintarCabecera()}});
 }
 </script>

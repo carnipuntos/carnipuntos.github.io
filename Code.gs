@@ -1,5 +1,5 @@
 /**
- * CARNIPUNTOS — Backend en Google Sheets + Apps Script
+ * CLUB DEL CORTE — Club de puntos para carnicerías (Google Sheets + Apps Script)
  * ----------------------------------------------------
  * 1) Crear una planilla de Google nueva (una por carnicería).
  * 2) Extensiones > Apps Script > pegar TODO este código.
@@ -53,7 +53,7 @@ function configurarPlanilla() {
 
 /* ---------- Entrada web ---------- */
 function doGet(e) {
-  return salida({ ok: true, app: 'Carnipuntos' });
+  return salida({ ok: true, app: 'Club del Corte' });
 }
 
 function doPost(e) {
@@ -78,7 +78,8 @@ function enrutar(accion, d) {
     login: function () { return { ok: true }; },
     clientes: listarClientes, sumar: sumar, canjear: canjear,
     movimientos: movimientosCliente, guardarPremios: guardarPremios,
-    guardarConfig: guardarConfig, editarCliente: editarCliente
+    guardarConfig: guardarConfig, editarCliente: editarCliente,
+    cuotaMail: cuotaMail, mailMasivo: mailMasivo
   };
   if (!admin[accion]) return { ok: false, error: 'Acción desconocida' };
   if (String(d.pin || '') !== String(cfg().pin)) return { ok: false, error: 'PIN incorrecto' };
@@ -271,6 +272,34 @@ function guardarConfig(d) {
   return { ok: true };
 }
 
+/* ---------- Mail a todos los clientes ---------- */
+function cuotaMail() {
+  return { ok: true, restantes: MailApp.getRemainingDailyQuota() };
+}
+function mailMasivo(d) {
+  var asunto = String(d.asunto || '').trim();
+  var mensaje = String(d.mensaje || '').trim();
+  if (asunto.length < 2) return { ok: false, error: 'Falta el asunto' };
+  if (mensaje.length < 2) return { ok: false, error: 'Falta el mensaje' };
+  var filtro = (d.nros || []).map(String);
+  var lista = filas('clientes').filter(function (c) {
+    return c.Nro && /@/.test(String(c.Email)) && (!filtro.length || filtro.indexOf(String(c.Nro)) >= 0);
+  });
+  var cupo = MailApp.getRemainingDailyQuota();
+  var enviados = 0, fallidos = 0;
+  var cuerpo = esc(mensaje).replace(/\n/g, '<br>');
+  for (var i = 0; i < lista.length && enviados < cupo; i++) {
+    var c = lista[i];
+    try {
+      mail(c.Email, asunto, '<p>Hola <b>' + esc(c.Nombre) + '</b>,</p><p>' + cuerpo + '</p>' +
+        '<p style="color:#777;font-size:13px">Tenés <b>' + (Number(c.Puntos) || 0) + ' puntos</b> · Cliente N° ' + c.Nro + '</p>', true);
+      enviados++;
+    } catch (e) { fallidos++; }
+  }
+  hoja('movimientos').appendRow([new Date(), '-', 'TODOS', 'MAIL', 0, 0, asunto + ' (' + enviados + ' enviados)', '']);
+  return { ok: true, enviados: enviados, total: lista.length, sinCupo: Math.max(0, lista.length - enviados - fallidos), fallidos: fallidos, restantes: MailApp.getRemainingDailyQuota() };
+}
+
 /* ---------- Mails ---------- */
 function tablaPremiosHtml() {
   var filasHtml = premiosActivos().map(function (p) {
@@ -278,15 +307,17 @@ function tablaPremiosHtml() {
   }).join('');
   return '<table style="border-collapse:collapse;margin-top:8px">' + filasHtml + '</table>';
 }
-function mail(dest, asunto, html) {
+function mail(dest, asunto, html, lanzar) {
   if (!dest) return;
+  var nom = cfg().nombre;
   try {
     MailApp.sendEmail({
-      to: dest, subject: asunto, name: cfg().nombre,
+      to: dest, subject: asunto, name: nom,
       htmlBody: '<div style="font-family:Arial,sans-serif;max-width:480px;color:#222">' +
-        '<div style="background:#b3261e;color:#fff;padding:14px 18px;font-size:18px;font-weight:bold">' + esc(cfg().nombre) + ' · Puntos</div>' +
+        '<div style="background:#8f1d1a;color:#fff;padding:14px 18px;font-size:18px;font-weight:bold">' + esc(nom) +
+        '<div style="font-size:12px;font-weight:normal;opacity:.85">Club del Corte · club de puntos</div></div>' +
         '<div style="padding:16px 18px;border:1px solid #eee;border-top:0">' + html + '</div></div>'
     });
-  } catch (e) { console.log('No se pudo mandar el mail: ' + e); }
+  } catch (e) { console.log('No se pudo mandar el mail: ' + e); if (lanzar) throw e; }
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
