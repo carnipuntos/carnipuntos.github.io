@@ -109,6 +109,13 @@ tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
   .pie{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   </style>
 
+  <div id="cVolver" class="card hide" style="text-align:center">
+    <p style="color:var(--suave);margin:0 0 4px">En este celular está guardado:</p>
+    <h2 id="vNom" style="font-size:28px"></h2>
+    <p style="margin:6px 0 18px;color:var(--suave)">Cliente N° <b id="vNro" style="color:var(--ink)"></b></p>
+    <button class="btn" type="button" id="vSi" style="width:100%">Sí, soy yo · ver mis puntos</button>
+    <button class="btn sec" type="button" id="vNo" style="width:100%;margin-top:10px">No soy yo</button>
+  </div>
   <div id="cIngreso" class="card">
     <div class="tabs" role="tablist">
       <button type="button" class="on" data-t="reg">Quiero sumarme</button>
@@ -324,7 +331,7 @@ async function pollCliente(){const n=st.get('cp_cliente');if(!n||pollC||document
       toast(ahora>antes?`¡Sumaste ${ahora-antes} puntos! Ahora tenés ${ahora}.`:`Canjeaste un premio. Te quedan ${ahora} puntos.`);beep()}}
   finally{pollC=false}}
 setInterval(pollCliente,4000);
-$('#cSalir').onclick=()=>{st.del('cp_cliente');ultPts=null;$('#cPanel').classList.add('hide');$('#cIngreso').classList.remove('hide')};
+$('#cSalir').onclick=()=>{st.del('cp_cliente');ultPts=null;GUARDADO=null;$('#cPanel').classList.add('hide');$('#cIngreso').classList.remove('hide')};
 
 /* ---------- Vista carnicería ---------- */
 let PIN=null,CL=[],PR=[],SEL=null,CARGADO=false;
@@ -425,7 +432,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollClien
 
 /* ---------- Arranque ---------- */
 pintarCabecera();ruta();
-api('info').then(r=>{if(r.ok){INFO=r;pintarCabecera()}if(st.get('cp_cliente'))refrescarCliente()});
+let GUARDADO=null;
+async function preguntarCliente(){const n=st.get('cp_cliente');if(!n)return;
+  const r=await api('consultar',{q:String(n)});if(!r.ok){st.del('cp_cliente');return}
+  GUARDADO=r;$('#vNom').textContent=r.cliente.nombre;$('#vNro').textContent=r.cliente.nro;
+  $('#cIngreso').classList.add('hide');$('#cVolver').classList.remove('hide')}
+$('#vSi').onclick=()=>{$('#cVolver').classList.add('hide');if(GUARDADO)mostrarCliente(GUARDADO.cliente,GUARDADO.premios)};
+$('#vNo').onclick=()=>{st.del('cp_cliente');ultPts=null;GUARDADO=null;$('#cVolver').classList.add('hide');$('#cIngreso').classList.remove('hide')};
+api('info').then(r=>{if(r.ok){INFO=r;pintarCabecera()}preguntarCliente()});
 }
 </script>
 </body>
