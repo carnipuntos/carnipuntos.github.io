@@ -58,6 +58,12 @@ main{padding:0 max(5vw,16px) 48px;margin-top:-30px;position:relative}
 .wrap{max-width:560px;margin:auto}
 .wrap.ancho{max-width:980px}
 .card{background:var(--papel);border-radius:18px;padding:20px;box-shadow:0 1px 0 var(--linea),0 10px 30px rgba(60,20,10,.08);margin-bottom:16px}
+.vivo{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ok)}
+.vivo::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:lat 1.6s infinite}
+@keyframes lat{50%{opacity:.25}}
+.pop{animation:pop .9s ease}@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.18);color:var(--mostaza)}100%{transform:scale(1)}}
+tr.nuevo td{background:color-mix(in srgb,var(--mostaza) 22%,transparent)}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--mostaza);color:#1d1716;font-size:12px;margin-left:6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1716;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .err{color:#c62828;font-weight:600;font-size:14px;min-height:20px;margin-top:8px}
 </style>
@@ -125,14 +131,13 @@ main{padding:0 max(5vw,16px) 48px;margin-top:-30px;position:relative}
 
   <div id="cPanel" class="hide">
     <div class="ticket">
-      <div class="tk-head"><span>Cliente<br><b id="cNom"></b></span><span style="text-align:right">Actualizado<br><b id="cHora"></b></span></div>
+      <div class="tk-head"><span>Cliente<br><b id="cNom"></b></span><span style="text-align:right"><span class="vivo">En vivo</span><br><b id="cHora"></b></span></div>
       <div class="pts"><div class="big" id="cPts">0</div><span>puntos acumulados</span></div>
       <div class="nro">Tu N° de cliente <b id="cNro"></b></div>
       <div class="regla" id="cRegla"></div>
     </div>
     <div class="card premios"><h2>Premios para canjear</h2><div id="cPremios"></div></div>
     <div class="pie">
-      <button class="btn sec" type="button" id="cAct">Actualizar</button>
       <button class="btn sec" type="button" id="cSalir">Salir</button>
     </div>
   </div>
@@ -186,7 +191,7 @@ main{padding:0 max(5vw,16px) 48px;margin-top:-30px;position:relative}
     <div class="stat" id="aStat"></div>
     <nav class="nav" id="aNav">
       <button type="button" class="on" data-v="cargar">Cargar compra</button>
-      <button type="button" data-v="clientes">Clientes</button>
+      <button type="button" data-v="clientes">Clientes<span class="badge hide" id="bNuevos"></span></button>
       <button type="button" data-v="premios">Premios</button>
       <button type="button" data-v="ajustes">$ por punto y ajustes</button>
       <button type="button" data-v="qr">QR para el mostrador</button>
@@ -260,7 +265,7 @@ const hoy=()=>new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digi
 function bus(q){const n=soloNum(q);if(!n)return null;return db().clientes.find(c=>String(c.nro)===n||c.telefono===n||(c.dni&&c.dni===n))||null}
 const pub=c=>({nro:c.nro,nombre:c.nombre,puntos:c.puntos});
 const prem=()=>[...db().premios].sort((a,b)=>a.puntos-b.puntos);
-function demo(a,d){const D=db();
+function demo(a,d){mem=null;const D=db();
   if(a==='info')return{ok:true,nombre:D.cfg.nombre,pesosPorPunto:D.cfg.pesosPorPunto,premios:prem()};
   if(a==='registrar'){const tel=soloNum(d.telefono),em=String(d.email||'').trim().toLowerCase(),dni=soloNum(d.dni);
     if(String(d.nombre||'').trim().length<2)return{ok:false,error:'Falta el nombre'};if(tel.length<8)return{ok:false,error:'Revisá el teléfono'};if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return{ok:false,error:'Revisá el mail'};
@@ -298,7 +303,7 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.cla
 function mostrarCliente(c,premios){
   st.set('cp_cliente',c.nro);
   $('#cIngreso').classList.add('hide');$('#cPanel').classList.remove('hide');
-  $('#cNom').textContent=c.nombre;$('#cNro').textContent=c.nro;$('#cPts').textContent=c.puntos;
+  ultPts=c.puntos;$('#cNom').textContent=c.nombre;$('#cNro').textContent=c.nro;$('#cPts').textContent=c.puntos;
   $('#cHora').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
   $('#cRegla').textContent='Cada '+pesos(INFO.pesosPorPunto)+' de compra = 1 punto';
   $('#cPremios').innerHTML=(premios||[]).map(p=>{const ya=c.puntos>=p.puntos,pc=Math.min(100,Math.round(c.puntos/p.puntos*100));
@@ -311,22 +316,29 @@ $('#fReg').onsubmit=e=>{e.preventDefault();const b=e.submitter||$('#fReg .btn');
 $('#fIng').onsubmit=e=>{e.preventDefault();const b=e.submitter||$('#fIng .btn');ocupado(b,async()=>{
   const r=await api('consultar',{q:$('#iQ').value});if(!r.ok){$('#iErr').textContent=r.error;return}$('#iErr').textContent='';mostrarCliente(r.cliente,r.premios)})};
 async function refrescarCliente(){const n=st.get('cp_cliente');if(!n)return;const r=await api('consultar',{q:String(n)});if(r.ok)mostrarCliente(r.cliente,r.premios)}
-$('#cAct').onclick=e=>ocupado(e.target,refrescarCliente);
-$('#cSalir').onclick=()=>{st.del('cp_cliente');$('#cPanel').classList.add('hide');$('#cIngreso').classList.remove('hide')};
+/* --- Cliente en vivo: consulta sus puntos cada 4 segundos --- */
+let ultPts=null,pollC=false;
+async function pollCliente(){const n=st.get('cp_cliente');if(!n||pollC||document.hidden||$('#cPanel').classList.contains('hide'))return;pollC=true;
+  try{const r=await api('consultar',{q:String(n)});if(!r.ok)return;const antes=ultPts,ahora=r.cliente.puntos;mostrarCliente(r.cliente,r.premios);
+    if(antes!==null&&ahora!==antes){const el=$('#cPts');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+      toast(ahora>antes?`¡Sumaste ${ahora-antes} puntos! Ahora tenés ${ahora}.`:`Canjeaste un premio. Te quedan ${ahora} puntos.`);beep()}}
+  finally{pollC=false}}
+setInterval(pollCliente,4000);
+$('#cSalir').onclick=()=>{st.del('cp_cliente');ultPts=null;$('#cPanel').classList.add('hide');$('#cIngreso').classList.remove('hide')};
 
 /* ---------- Vista carnicería ---------- */
-let PIN=null,CL=[],PR=[],SEL=null;
+let PIN=null,CL=[],PR=[],SEL=null,CARGADO=false;
 try{PIN=sessionStorage.getItem('cp_pin')}catch(e){}
 $('#fPin').onsubmit=e=>{e.preventDefault();ocupado(e.submitter||$('#fPin .btn'),async()=>{const p=$('#pin').value;const r=await api('login',{pin:p});
   if(!r.ok){$('#pErr').textContent=r.error;return}PIN=p;try{sessionStorage.setItem('cp_pin',p)}catch(e){}entrarAdmin()})};
 async function cargarTodo(){const r=await api('clientes',{pin:PIN});if(!r.ok){toast(r.error);if(/PIN/.test(r.error))salirAdmin();return false}
-  CL=r.clientes;PR=r.premios;INFO.nombre=r.config.nombre;INFO.pesosPorPunto=r.config.pesosPorPunto;pintarCabecera();stats();listar();buscarRes();return true}
-async function entrarAdmin(){$('#aLogin').classList.add('hide');$('#aPanel').classList.remove('hide');if(await cargarTodo()){pintarPremiosEdit();pintarAjustes();pintarQR()}}
+  CL=r.clientes;PR=r.premios;CARGADO=true;INFO.nombre=r.config.nombre;INFO.pesosPorPunto=r.config.pesosPorPunto;pintarCabecera();stats();listar();buscarRes();return true}
+async function entrarAdmin(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}$('#aLogin').classList.add('hide');$('#aPanel').classList.remove('hide');if(await cargarTodo()){pintarPremiosEdit();pintarAjustes();pintarQR()}}
 function salirAdmin(){PIN=null;try{sessionStorage.removeItem('cp_pin')}catch(e){}$('#aPanel').classList.add('hide');$('#aLogin').classList.remove('hide')}
 $('#aSalir').onclick=salirAdmin;
 function stats(){const tot=CL.reduce((s,c)=>s+c.puntos,0),can=CL.filter(c=>PR.length&&c.puntos>=PR[0].puntos).length;
   $('#aStat').innerHTML=`<div><b>${CL.length}</b><span>clientes registrados</span></div><div><b>${tot.toLocaleString('es-AR')}</b><span>puntos en circulación</span></div><div><b>${can}</b><span>pueden canjear algo</span></div><div><b>${pesos(INFO.pesosPorPunto)}</b><span>por cada punto</span></div>`}
-$$('#aNav button').forEach(b=>b.onclick=()=>{$$('#aNav button').forEach(x=>x.classList.toggle('on',x===b));$$('.av').forEach(v=>v.classList.toggle('hide',v.id!=='av-'+b.dataset.v))});
+$$('#aNav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='clientes'){NUEVOS.clear();$('#bNuevos').classList.add('hide');setTimeout(listar,4000)}$$('#aNav button').forEach(x=>x.classList.toggle('on',x===b));$$('.av').forEach(v=>v.classList.toggle('hide',v.id!=='av-'+b.dataset.v))});
 
 function filtra(q){q=String(q||'').trim().toLowerCase();if(!q)return[];const n=soloNum(q);
   return CL.filter(c=>(n&&(String(c.nro)===n||c.telefono.includes(n)||(c.dni&&c.dni.includes(n))))||c.nombre.toLowerCase().includes(q)||String(c.email).toLowerCase().includes(q)).slice(0,8)}
@@ -337,7 +349,7 @@ $('#bQ').onkeydown=e=>{if(e.key==='Enter'){const L=filtra($('#bQ').value);if(L.l
 function elegir(nro){SEL=CL.find(c=>String(c.nro)===String(nro));buscarRes();pintarSel()}
 function pintarSel(){if(!SEL){$('#selBox').innerHTML='';return}const c=SEL;
   $('#selBox').innerHTML=`<div class="sel"><h3>${esc(c.nombre)}</h3><div style="color:var(--suave);font-size:14px">N° ${esc(c.nro)} · ${esc(c.telefono)} · ${esc(c.email)}</div>
-  <div class="calc">${esc(c.puntos)} <small>puntos actuales</small></div>
+  <div class="calc"><span id="mPts">${esc(c.puntos)}</span> <small>puntos actuales</small></div>
   <div class="fila"><div><label for="mMonto">Monto de la compra ($)</label><input id="mMonto" type="number" min="1" inputmode="numeric" placeholder="Ej: 18500"></div><button class="btn" type="button" id="mSumar" style="flex:0 1 220px">Sumar puntos</button></div>
   <div id="mCalc" style="font-weight:700;margin-top:8px;min-height:24px"></div>
   <h3 style="font-size:18px;margin-top:18px">Canjear premio</h3><div id="mCanje"></div>
@@ -358,7 +370,7 @@ function listar(){const q=$('#lQ').value.trim().toLowerCase(),n=soloNum(q),o=$('
   const fec=s=>{const [d,m,y]=String(s||'').split('/');return +(y+m+d)||0};
   let L=CL.filter(c=>!q||c.nombre.toLowerCase().includes(q)||String(c.email).toLowerCase().includes(q)||(n&&(String(c.nro).includes(n)||c.telefono.includes(n))));
   L.sort((a,b)=>o==='nro'?a.nro-b.nro:o==='gastado'?b.gastado-a.gastado:o==='ultimo'?fec(b.ultimo)-fec(a.ultimo):b.puntos-a.puntos);
-  $('#lBody').innerHTML=L.map(c=>`<tr data-n="${esc(c.nro)}" style="cursor:pointer"><td>${esc(c.nro)}</td><td><b>${esc(c.nombre)}</b></td><td>${esc(c.telefono)}</td><td>${esc(c.email)}</td><td class="n"><b>${esc(c.puntos)}</b></td><td class="n">${pesos(c.gastado)}</td><td>${esc(c.ultimo)}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--suave)">No hay clientes todavía.</td></tr>';
+  $('#lBody').innerHTML=L.map(c=>`<tr data-n="${esc(c.nro)}" class="${NUEVOS.has(c.nro)?'nuevo':''}" style="cursor:pointer"><td>${esc(c.nro)}</td><td><b>${esc(c.nombre)}</b></td><td>${esc(c.telefono)}</td><td>${esc(c.email)}</td><td class="n"><b>${esc(c.puntos)}</b></td><td class="n">${pesos(c.gastado)}</td><td>${esc(c.ultimo)}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--suave)">No hay clientes todavía.</td></tr>';
   $$('#lBody tr[data-n]').forEach(r=>r.onclick=()=>{$('#aNav button[data-v=cargar]').click();$('#bQ').value=r.dataset.n;elegir(r.dataset.n)})}
 $('#lQ').oninput=listar;$('#lOrd').onchange=listar;
 
@@ -392,6 +404,24 @@ let instalar=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;$('#btnInstalar').classList.remove('hide')});
 $('#btnInstalar').onclick=async()=>{if(!instalar)return;instalar.prompt();await instalar.userChoice;instalar=null;$('#btnInstalar').classList.add('hide')};
 if('serviceWorker' in navigator&&/github\.io$|localhost/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+
+/* --- Mostrador en vivo: revisa clientes y puntos cada 5 segundos --- */
+const NUEVOS=new Set();let pollA=false;
+async function pollAdmin(){if(!PIN||!CARGADO||pollA||document.hidden||$('#aPanel').classList.contains('hide')||location.hash!=='#carniceria')return;pollA=true;
+  try{const r=await api('clientes',{pin:PIN});if(!r.ok)return;
+    const prev=new Map(CL.map(c=>[String(c.nro),c.puntos]));const nuevos=r.clientes.filter(c=>!prev.has(String(c.nro)));
+    const cambio=nuevos.length||r.clientes.length!==CL.length||r.clientes.some(c=>prev.get(String(c.nro))!==c.puntos);
+    CL=r.clientes;PR=r.premios;if(!cambio)return;
+    nuevos.forEach(c=>NUEVOS.add(c.nro));
+    if(nuevos.length){const c=nuevos[nuevos.length-1];toast(nuevos.length>1?`🆕 ${nuevos.length} clientes nuevos`:`🆕 Nuevo cliente: ${c.nombre} · N° ${c.nro}`);beep();
+      if($('#av-clientes').classList.contains('hide')){$('#bNuevos').textContent=NUEVOS.size;$('#bNuevos').classList.remove('hide')}
+      try{if(window.Notification&&Notification.permission==='granted')new Notification('Nuevo cliente',{body:c.nombre+' · N° '+c.nro,icon:'logo-192.png'})}catch(e){}}
+    stats();listar();buscarRes();
+    if(SEL){const s=CL.find(c=>String(c.nro)===String(SEL.nro));if(s&&s.puntos!==SEL.puntos){SEL=s;const m=$('#mMonto');if(m&&!m.value)pintarSel();else{const e=$('#mPts');if(e)e.textContent=s.puntos}}}}
+  finally{pollA=false}}
+setInterval(pollAdmin,5000);
+let actx=null;function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.35);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.35)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollCliente();pollAdmin()}});
 
 /* ---------- Arranque ---------- */
 pintarCabecera();ruta();
